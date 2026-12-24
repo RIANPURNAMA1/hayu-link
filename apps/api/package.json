@@ -1,0 +1,36 @@
+{
+  "name": "@hayuk/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false --env-file=../../.env src/server.ts",
+    "build": "tsup",
+    "start": "node --env-file=../../.env dist/server.js",
+    "admin:invite": "tsx --env-file=../../.env src/invite-admin.ts",
+    "seed": "tsx --env-file=../../.env src/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hayuk/db": "*",
+    "@node-rs/argon2": "^2.0.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.0.1",
+    "helmet": "^8.0.0",
+    "nodemailer": "^11.1.0",
+    "pino": "^9.5.0",
+    "rate-limiter-flexible": "^5.0.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.8",
+    "@types/express": "^5.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "vitest": "^5.1.2"
+  }
+}

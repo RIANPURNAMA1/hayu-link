@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  /* Lenis mengatur gulirnya sendiri di halaman depan. */
+  html.lenis {
+    scroll-behavior: auto;
+  }
+  body {
+    @apply bg-field text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-brand-dark;
+  }
+  .on-dark :focus-visible {
+    @apply outline-white;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    * {
+      transition-duration: 0s !important;
+    }
+  }
+}
+
+@layer components {
+  /* Langit yang memudar ke dasar halaman. Teks putih hanya boleh dipakai di bagian teratas .sky-deep, pada ukuran judul. */
+  .sky {
+    background: linear-gradient(#58b0fa, #a9d7ff 260px, #dff0ff 520px, #f1f7fd 820px) no-repeat #f1f7fd;
+  }
+  .sky-deep {
+    background: linear-gradient(#2583e0, #3a98f0 420px, #8fcbff 780px, #dff0ff 1080px, #f1f7fd 1280px) no-repeat #f1f7fd;
+  }
+  .btn-dark {
+    @apply bg-gradient-to-b from-[#3b3f47] to-[#0b0d11] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:from-[#4c515b] hover:to-[#1c2027];
+  }
+  .btn-light {
+    @apply bg-gradient-to-b from-white to-brand-light text-ink shadow-[inset_0_0_0_1px_#c5dcf1] hover:to-[#cfe7fd];
+  }
+  .bar-dark {
+    @apply rounded-full bg-gradient-to-b from-[#30343b] to-[#07080a] text-white shadow-float;
+  }
+  /* Tekstur titik halus di pojok kartu. */
+  .dots {
+    background: radial-gradient(#b9d3ea 1px, transparent 1.5px) 0 0 / 10px 10px;
+    mask-image: linear-gradient(to bottom left, #000, transparent 65%);
+  }
+}

@@ -1,0 +1,289 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  /// Staf: mengecek pembayaran, mengurus pengguna biasa, dan menangani laporan.
+  ADMIN
+  /// Pemilik: semua hak admin, ditambah harga, rekening, pemasukan, dan peran.
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum TokenType {
+  INVITE
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+/// Isi dan harga bawaan ada di src/plans.ts; perubahan dari Super Admin ada di PlanSetting.
+enum PlanCode {
+  FREE
+  PRO
+  BISNIS
+}
+
+model User {
+  id              Int             @id @default(autoincrement()) @db.UnsignedInt
+  email           String          @unique @db.VarChar(191)
+  /// Kosong jika akun dibuat lewat Google dan belum pernah membuat password.
+  passwordHash    String?         @map("password_hash") @db.VarChar(255)
+  /// ID akun Google (sub). Dipakai mengenali pengguna meski email Google-nya berganti.
+  googleId        String?         @unique @map("google_id") @db.VarChar(191)
+  name            String          @db.VarChar(100)
+  role            Role            @default(USER)
+  status          UserStatus      @default(ACTIVE)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  plan            PlanCode        @default(FREE)
+  /// Kosong pada paket berbayar berarti tanpa batas waktu.
+  planExpiresAt   DateTime?       @map("plan_expires_at")
+  termsAcceptedAt DateTime?       @map("terms_accepted_at")
+  /// Kosong berarti belum ada bukti bahwa pemilik akun memegang emailnya.
+  emailVerifiedAt DateTime?       @map("email_verified_at")
+  sessions        Session[]
+  links           Link[]
+  linkChanges     LinkChange[]
+  orders          Order[]         @relation("pemesan")
+  approvedOrders  Order[]         @relation("penyetuju")
+  settingChanges  SettingChange[]
+
+  @@map("users")
+}
+
+model Session {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  userId    Int      @map("user_id") @db.UnsignedInt
+  /// SHA-256 dari token di cookie. Token aslinya tidak pernah disimpan.
+  tokenHash String   @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Undangan, verifikasi email, dan reset password.
+model UserToken {
+  id        Int       @id @default(autoincrement()) @db.UnsignedInt
+  email     String    @db.VarChar(191)
+  type      TokenType
+  /// Peran yang diberikan saat undangan diterima.
+  role      Role      @default(USER)
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([email, type])
+  @@map("user_tokens")
+}
+
+enum LinkStatus {
+  ACTIVE
+  DISABLED
+  ARCHIVED
+  BLOCKED
+}
+
+model Link {
+  id            Int          @id @default(autoincrement()) @db.UnsignedInt
+  userId        Int          @map("user_id") @db.UnsignedInt
+  /// Selalu huruf kecil dan tidak pernah berubah setelah dibuat.
+  slug          String       @unique @db.VarChar(50)
+  targetUrl     String       @map("target_url") @db.VarChar(2048)
+  title         String?      @db.VarChar(200)
+  passwordHash  String?      @map("password_hash") @db.VarChar(255)
+  startsAt      DateTime?    @map("starts_at")
+  expiresAt     DateTime?    @map("expires_at")
+  status        LinkStatus   @default(ACTIVE)
+  /// Total sepanjang waktu tanpa bot; tetap ada setelah data klik rinci dihapus.
+  clickCount    Int          @default(0) @map("click_count") @db.UnsignedInt
+  blockedReason String?      @map("blocked_reason") @db.VarChar(200)
+  /// Terakhir kali URL tujuan dinyatakan aman oleh pemeriksa. Kosong berarti belum diperiksa.
+  checkedAt     DateTime?    @map("checked_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  user          User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  changes       LinkChange[]
+  reports       Report[]
+
+  @@index([userId, status, createdAt])
+  @@index([userId, createdAt])
+  @@index([status, checkedAt])
+  @@map("links")
+}
+
+/// Riwayat perubahan URL tujuan.
+model LinkChange {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  linkId    Int      @map("link_id") @db.UnsignedInt
+  userId    Int      @map("user_id") @db.UnsignedInt
+  oldUrl    String   @map("old_url") @db.VarChar(2048)
+  newUrl    String   @map("new_url") @db.VarChar(2048)
+  createdAt DateTime @default(now()) @map("created_at")
+  link      Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([linkId, createdAt])
+  @@map("link_changes")
+}
+
+/// Tanpa foreign key supaya penulisan massal tetap ringan. IP pengunjung sengaja tidak disimpan.
+model Click {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  linkId       Int      @map("link_id") @db.UnsignedInt
+  clickedAt    DateTime @map("clicked_at")
+  visitorHash  String   @map("visitor_hash") @db.Char(32)
+  referrerHost String?  @map("referrer_host") @db.VarChar(191)
+  utmSource    String?  @map("utm_source") @db.VarChar(100)
+  country      String?  @db.Char(2)
+  city         String?  @db.VarChar(100)
+  device       String   @db.VarChar(20)
+  os           String?  @db.VarChar(40)
+  browser      String?  @db.VarChar(40)
+  isBot        Boolean  @map("is_bot")
+
+  @@index([linkId, clickedAt])
+  @@index([clickedAt])
+  @@map("clicks")
+}
+
+/// Ringkasan klik per hari yang sudah selesai (WIB), supaya analitik tidak menghitung ulang jutaan klik.
+/// Pengunjung boleh dijumlahkan antarhari dan antarlink karena visitor_hash memang berbeda di tiap hari dan link.
+model ClickSummary {
+  userId    Int    @map("user_id") @db.UnsignedInt
+  /// total, hour, source, country, city, device, os, atau browser.
+  dimension String @db.VarChar(8)
+  /// 0 berarti gabungan semua link milik pengguna.
+  linkId    Int    @map("link_id") @db.UnsignedInt
+  day       String @db.Char(10)
+  /// Kosong berarti tidak diketahui.
+  name      String @db.VarChar(191)
+  clicks    Int    @db.UnsignedInt
+  visitors  Int    @db.UnsignedInt
+
+  @@id([userId, dimension, linkId, day, name])
+  @@index([day])
+  @@map("click_summaries")
+}
+
+/// Hari yang sudah diringkas. Klik ber-id lebih besar berarti datang terlambat, jadi harinya diringkas ulang.
+model SummarizedDay {
+  day         String @id @db.Char(10)
+  lastClickId BigInt @map("last_click_id") @db.UnsignedBigInt
+
+  @@map("summarized_days")
+}
+
+/// Kunci acak harian untuk visitor_hash. Dihapus setelah lewat, sehingga sidik lama tidak bisa dilacak balik.
+model DailySalt {
+  /// Tanggal WIB, YYYY-MM-DD.
+  day  String @id @db.Char(10)
+  salt String @db.Char(64)
+
+  @@map("daily_salts")
+}
+
+enum OrderStatus {
+  /// Menunggu pelanggan mentransfer.
+  PENDING
+  /// Pelanggan mengaku sudah mentransfer, menunggu dicek admin.
+  WAITING
+  PAID
+  REJECTED
+  CANCELED
+}
+
+model Order {
+  id           Int         @id @default(autoincrement()) @db.UnsignedInt
+  userId       Int         @map("user_id") @db.UnsignedInt
+  plan         PlanCode
+  months       Int         @db.UnsignedTinyInt
+  /// Total yang ditransfer dalam rupiah, termasuk kode unik.
+  amount       Int         @db.UnsignedInt
+  uniqueCode   Int         @map("unique_code") @db.UnsignedSmallInt
+  status       OrderStatus @default(PENDING)
+  senderName   String?     @map("sender_name") @db.VarChar(100)
+  /// Alasan penolakan dari admin.
+  note         String?     @db.VarChar(300)
+  createdAt    DateTime    @default(now()) @map("created_at")
+  paidAt       DateTime?   @map("paid_at")
+  approvedById Int?        @map("approved_by_id") @db.UnsignedInt
+  user         User        @relation("pemesan", fields: [userId], references: [id], onDelete: Restrict)
+  approvedBy   User?       @relation("penyetuju", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([status, paidAt])
+  @@map("orders")
+}
+
+/// Harga dan batas yang diubah Super Admin. Tanpa baris berarti memakai bawaan.
+model PlanSetting {
+  code        PlanCode @id
+  monthly     Int      @db.UnsignedInt
+  yearly      Int      @db.UnsignedInt
+  linksPerDay Int      @map("links_per_day") @db.UnsignedInt
+  historyDays Int      @map("history_days") @db.UnsignedInt
+  csv         Boolean
+
+  @@map("plan_settings")
+}
+
+/// Satu baris saja (id 1). Kolom kosong berarti pemesanan paket ditutup.
+model PaymentSetting {
+  id          Int    @id @default(1) @db.UnsignedInt
+  bankName    String @map("bank_name") @db.VarChar(50)
+  bankAccount String @map("bank_account") @db.VarChar(50)
+  bankHolder  String @map("bank_holder") @db.VarChar(100)
+
+  @@map("payment_settings")
+}
+
+/// Riwayat perubahan harga, batas paket, dan rekening.
+model SettingChange {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  userId    Int      @map("user_id") @db.UnsignedInt
+  /// "PRO.monthly", "FREE.linksPerDay", "bank", dan sejenisnya.
+  field     String   @db.VarChar(50)
+  oldValue  String   @map("old_value") @db.VarChar(300)
+  newValue  String   @map("new_value") @db.VarChar(300)
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("setting_changes")
+}
+
+enum ReportReason {
+  PHISHING
+  MALWARE
+  SPAM
+  ILLEGAL
+  OTHER
+}
+
+/// Laporan link berbahaya dari pengunjung.
+model Report {
+  id            Int          @id @default(autoincrement()) @db.UnsignedInt
+  linkId        Int          @map("link_id") @db.UnsignedInt
+  reason        ReportReason
+  note          String?      @db.VarChar(1000)
+  reporterEmail String?      @map("reporter_email") @db.VarChar(191)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  resolvedAt    DateTime?    @map("resolved_at")
+  link          Link         @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([resolvedAt, createdAt])
+  @@map("reports")
+}

@@ -1,0 +1,31 @@
+{
+  "name": "hayuk-short-link",
+  "private": true,
+  "engines": {
+    "node": ">=20.11"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run db:deploy && concurrently -k -n api,redirect,web \"npm run dev -w @hayuk/api\" \"npm run dev -w @hayuk/redirect\" \"npm run dev -w @hayuk/web\"",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:deploy": "npm run migrate:deploy -w @hayuk/db",
+    "db:migrate": "npm run migrate:dev -w @hayuk/db",
+    "test:load": "node --env-file=.env ops/load-test.mjs",
+    "backup": "node --env-file=.env ops/backup.mjs",
+    "backup:check": "node --env-file=.env ops/restore.mjs check",
+    "backup:restore": "node --env-file=.env ops/restore.mjs restore",
+    "monitor": "node --env-file=.env ops/monitor.mjs",
+    "seed": "npm run --silent seed -w @hayuk/api",
+    "admin:invite": "npm run --silent admin:invite -w @hayuk/api --"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+backup/
+dist/
+.env
+*.log
+*.tsbuildinfo
+__pycache__/
+
+# Skill pihak ketiga untuk Claude Code, dipasang sendiri di tiap komputer.
+.claude/skills/
