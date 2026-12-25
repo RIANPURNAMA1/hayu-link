@@ -18,10 +18,10 @@ Jalankan perintah satu baris demi satu baris. Kalau ada yang error, berhenti dul
 - [ ] VPS Ubuntu 24.04
 - [ ] Domain
 - [ ] Akun SMTP untuk kirim email (host, port, user, password)
-- [ ] Kunci Google Web Risk
+- [ ] Kunci Google Web Risk (tidak wajib, sangat disarankan)
 - [ ] Email bantuan dan nama usaha
 
-Tanpa SMTP, kunci Web Risk, dan email bantuan, **pendaftaran umum tetap tertutup**.
+Tanpa SMTP dan email bantuan, **pendaftaran umum tetap tertutup**. Tanpa kunci Web Risk, pendaftaran tetap bisa dibuka, tetapi URL tujuan tidak diperiksa.
 
 ## Langkah 2. Arahkan domain
 
@@ -347,5 +347,5 @@ Kalau hanya `.env` yang berubah: `pm2 restart ecosystem.config.cjs`.
 | Halaman "502 Bad Gateway" | `pm2 status` lalu `pm2 logs --lines 50` |
 | Aplikasi terus restart | Isi `.env`, terutama `DATABASE_URL` |
 | Certbot gagal | DNS belum mengarah ke VPS, atau port 80 tertutup |
-| Tidak bisa daftar | SMTP, `WEB_RISK_API_KEY`, atau `SUPPORT_EMAIL` masih kosong |
+| Tidak bisa daftar | SMTP atau `SUPPORT_EMAIL` masih kosong |
 | Email tidak masuk | Data SMTP, folder spam, dan `pm2 logs hayu-api` |

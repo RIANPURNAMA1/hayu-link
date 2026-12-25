@@ -10,7 +10,7 @@ Belum: pemasangan di VPS. Cara menjaganya tetap hidup ada di [OPERASI.md](OPERAS
 - [ ] Isi SMTP. Tanpa email, orang tidak bisa mendaftar.
 - [ ] Isi `GA_MEASUREMENT_ID` jika memakai Google Analytics. Skripnya hanya dimuat untuk pengunjung yang mengizinkan cookie analitik.
 - [ ] Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, lalu terbitkan aplikasi OAuth-nya di Google.
-- [ ] Isi `WEB_RISK_API_KEY` (Google Web Risk, layanan berbayar dengan kuota gratis; cek harganya). Di produksi pendaftaran tetap tertutup tanpa kunci ini.
+- [ ] Isi `WEB_RISK_API_KEY` (Google Web Risk, layanan berbayar dengan kuota gratis; cek harganya). Tidak wajib, tetapi tanpa kunci ini URL tujuan tidak diperiksa, sementara siapa pun bisa mendaftar.
 - [ ] Pastikan harga dan batas di halaman Pengaturan, termasuk apakah harga sudah mencakup PPN.
 - [ ] Minta ahli hukum memeriksa `apps/web/src/pages/legal.tsx`, kewajiban PSE dan UU PDP, serta nama merek "Hayu".
 - [ ] Tentukan domain pendek, lalu isi `BACKUP_REMOTE`, `BACKUP_PING_URL`, dan `MONITOR_PING_URL` menurut [OPERASI.md](OPERASI.md).

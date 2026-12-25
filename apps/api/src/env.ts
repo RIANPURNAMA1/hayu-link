@@ -24,7 +24,7 @@ export const env = schema.parse(process.env);
 export const isProduction = env.NODE_ENV === 'production';
 
 /** Di produksi, pendaftaran umum baru terbuka jika email bisa terkirim dan URL tujuan bisa diperiksa. */
-export const signupBlockers = isProduction ? (['SMTP_HOST', 'WEB_RISK_API_KEY', 'SUPPORT_EMAIL'] as const).filter((k) => !env[k]) : [];
+export const signupBlockers = isProduction ? (['SMTP_HOST', 'SUPPORT_EMAIL'] as const).filter((k) => !env[k]) : [];
 export const signupOpen = env.SIGNUP_OPEN && !signupBlockers.length;
 /** Tanpa SMTP (development) link verifikasi tidak bisa sampai ke pengguna, jadi verifikasi tidak diwajibkan. */
 export const mustVerify = (user: { emailVerifiedAt: Date | null }) => env.SMTP_HOST !== '' && !user.emailVerifiedAt;

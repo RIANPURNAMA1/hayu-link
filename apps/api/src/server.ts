@@ -1,6 +1,6 @@
 import { db, wibDay } from '@hayuk/db';
 import { createApp } from './app';
-import { env, signupBlockers } from './env';
+import { env, signupBlockers, signupOpen } from './env';
 import { log } from './lib/log';
 import { summarizeClicks } from './lib/summary';
 import { recheckLinks } from './lib/url-check';
@@ -9,6 +9,7 @@ import { ORDER_LIFETIME } from './modules/billing';
 const server = createApp().listen(env.API_PORT, '127.0.0.1', (err?: Error) => {
   if (err) throw err;
   if (env.SIGNUP_OPEN && signupBlockers.length) log.warn(`Pendaftaran umum tetap ditutup. Belum diisi: ${signupBlockers.join(', ')}`);
+  if (signupOpen && !env.WEB_RISK_API_KEY) log.warn('Pendaftaran terbuka tanpa WEB_RISK_API_KEY: URL tujuan tidak diperiksa. Pantau halaman moderasi.');
   log.info(`API berjalan di http://127.0.0.1:${env.API_PORT}`);
 });
 
