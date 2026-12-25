@@ -9,6 +9,7 @@
     "start": "node --env-file=../../.env dist/server.js",
     "admin:invite": "tsx --env-file=../../.env src/invite-admin.ts",
     "seed": "tsx --env-file=../../.env src/seed.ts",
+    "seed:superadmin": "tsx --env-file=../../.env src/seed-superadmin.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

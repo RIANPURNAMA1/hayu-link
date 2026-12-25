@@ -21,6 +21,7 @@
     "backup:restore": "node --env-file=.env ops/restore.mjs restore",
     "monitor": "node --env-file=.env ops/monitor.mjs",
     "seed": "npm run --silent seed -w @hayuk/api",
+    "seed:superadmin": "npm run --silent seed:superadmin -w @hayuk/api --",
     "admin:invite": "npm run --silent admin:invite -w @hayuk/api --"
   },
   "devDependencies": {
