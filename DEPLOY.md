@@ -114,7 +114,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/hayu_deploy -N ""
 cat ~/.ssh/hayu_deploy.pub
 ```
 
-Salin satu baris yang tampil. Di GitHub buka repository `hayu-short-link` → **Settings → Deploy keys → Add deploy key**, tempel, dan **jangan** centang "Allow write access".
+Salin satu baris yang tampil. Di GitHub buka repository `hayu-link` → **Settings → Deploy keys → Add deploy key**, tempel, dan **jangan** centang "Allow write access".
 
 Beri tahu SSH untuk memakai kunci itu:
 
@@ -128,7 +128,7 @@ Ambil kodenya. Folder `/var/www/hayu-link` harus kosong:
 mkdir -p /var/www/hayu-link
 cd /var/www/hayu-link
 ls -A
-git clone github-hayu:RIANPURNAMA1/hayu-short-link.git .
+git clone github-hayu:RIANPURNAMA1/hayu-link.git .
 ```
 
 Saat ditanya `Are you sure you want to continue connecting`, ketik `yes`. Kalau `ls -A` menampilkan file, jangan dihapus dulu; periksa isinya.
